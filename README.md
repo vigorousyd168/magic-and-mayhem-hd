@@ -43,7 +43,6 @@ Battle logic is tied to the frame rate, so `MaxFramesPerSec` in `CFG/prefs.cfg` 
 
 - Videos are off (`PlayFMV=FALSE`): they use Indeo 4/5, which has no decoder on Windows 11.
 - No music: the game plays music as CD audio tracks.
-- Not yet tested: borderless fullscreen, spell casting, the campaign beyond the start of region 2, and the minimap on 100x100 maps.
 
 ## Building
 
