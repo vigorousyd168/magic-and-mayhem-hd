@@ -758,6 +758,32 @@ static void patch_minimap(void) {
     VirtualProtect(vt, 12, old, &old);
 }
 
+/* A campaign script's PortalCountdown is in game frames, tuned for the default 20 fps. When the
+ * script is read (0x54823b stores it in the event), scale it by MaxFramesPerSec / 20 from
+ * CFG\prefs.cfg, so the portal stays open as long in real time at a higher frame rate. */
+int __cdecl portal_scale(int v) {
+    char p[MAX_PATH], *s;
+    int fps;
+    GetModuleFileNameA(NULL, p, MAX_PATH);
+    if ((s = strrchr(p, '\\'))) strcpy(s + 1, "CFG\\prefs.cfg");
+    fps = GetPrivateProfileIntA("VIDEO", "MaxFramesPerSec", 20, p);
+    if (fps > 20 && v > 0) v = (int)((long long)v * fps / 20);
+    lg("portal countdown -> %d (fps %d)", v, fps);
+    return v;
+}
+extern void portal_store(void);
+__asm__(".text\n_portal_store:\n"
+        "  push %ecx\n  push %edx\n  push %eax\n  call _portal_scale\n  add $4, %esp\n"
+        "  pop %edx\n  pop %ecx\n  mov %eax, 0x318(%ebp)\n  ret\n");
+static void patch_portal(void) {
+    BYTE *at = (BYTE *)0x54823b; DWORD old;
+    static const BYTE orig[6] = {0x89, 0x85, 0x18, 0x03, 0x00, 0x00};   /* mov [ebp+0x318], eax */
+    if (memcmp(at, orig, 6)) { lg("portal: unexpected code, not patched"); return; }
+    VirtualProtect(at, 6, PAGE_EXECUTE_READWRITE, &old);
+    at[0] = 0xe8; *(DWORD *)(at + 1) = (DWORD)portal_store - 0x548240; at[5] = 0x90;
+    VirtualProtect(at, 6, old, &old);
+}
+
 #include "patches.h"
 /* Moves the game's high-res screen size to the render size by editing immediates in memory. */
 static void apply_patches(void) {
@@ -797,6 +823,7 @@ static void apply_patches(void) {
     g_patched = 1;
     lg("patched %d sites for %dx%d", (int)i, W, H);
     patch_minimap();
+    patch_portal();
 }
 
 static LONG CALLBACK on_exception(EXCEPTION_POINTERS *e) {

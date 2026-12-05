@@ -39,6 +39,8 @@
 
 战斗逻辑与帧率绑定，所以 `CFG/prefs.cfg` 里的 `MaxFramesPerSec` 决定游戏速度。附带的 `prefs.cfg` 设为 32。游戏内的"参数选择"界面只提供 14/17/20，在那里修改会覆盖这个值。
 
+战役中传送门的倒计时（关卡脚本里的 `PortalCountdown`）按帧计算，原本按 20 帧/秒设计，所以补丁会把它乘以 `MaxFramesPerSec`/20（32 帧时为 1.6 倍），使实际秒数保持不变。
+
 ## 已知限制
 
 - 过场动画已关闭（`PlayFMV=FALSE`）：动画使用 Indeo 4/5 编码，Windows 11 上没有解码器。

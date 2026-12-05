@@ -39,6 +39,8 @@ If the game is already installed, you can instead extract the zip into the game 
 
 Battle logic is tied to the frame rate, so `MaxFramesPerSec` in `CFG/prefs.cfg` sets the game speed. The included `prefs.cfg` uses 32. The in-game options screen only offers 14/17/20 and overwrites this value if you change it there.
 
+Campaign portal timers (`PortalCountdown` in the realm scripts) are counted in frames and were tuned for 20 fps, so the patch stretches them by `MaxFramesPerSec`/20 (x1.6 at 32) to keep the same time in seconds.
+
 ## Known limitations
 
 - Videos are off (`PlayFMV=FALSE`): they use Indeo 4/5, which has no decoder on Windows 11.
