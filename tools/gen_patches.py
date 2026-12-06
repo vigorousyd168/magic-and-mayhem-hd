@@ -33,8 +33,9 @@ def imm_addr(i):
 # 800x600 silhouette coordinates while the map itself stays 800x600,
 # the realm map's right-aligned icons, which must stay inside that 800x600 view,
 # and the character screen's half-screen portrait surface, whose extra area is
-# black and would be pasted over the background.
-PANEL_DW = {0x4ccf29, 0x53b731, 0x539fe5, 0x4ab603}
+# black and would be pasted over the background, and the battle results screen's
+# Quit button, centred on the screen width when Continue is not offered (game over).
+PANEL_DW = {0x4ccf29, 0x53b731, 0x539fe5, 0x4ab603, 0x46fd17}
 PANEL_DH = {0x4ccf47, 0x53b744, 0x4ab633}
 
 W_MASK, H_MASK = 0xa0, 0x78

@@ -23,7 +23,6 @@ static const struct { DWORD addr, old; int kind; } patches[] = {
     {0x0046e573, 0xa0, K_ADD_DW},
     {0x0046f8a2, 0xa0, K_ADD_DW},
     {0x0046f8b8, 0x1e0, K_ADD_DH},
-    {0x0046fd18, 0xa0, K_ADD_DW},
     {0x0047d494, 0x1e0, K_ADD_DH},
     {0x0047d4a9, 0xa0, K_ADD_DW},
     {0x0047e93e, 0xa0, K_ADD_DW},
