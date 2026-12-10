@@ -784,6 +784,19 @@ static void patch_portal(void) {
     VirtualProtect(at, 6, old, &old);
 }
 
+/* Finishing a realm puts the realm map in state 3 (0x53b9c0). Only when PlayFMVOut is on does it
+ * play fmv/<realm>.avi and then, if the realm was Medieval (the last one), end the campaign
+ * (0x53ba9e). With PlayFMVOut off it skipped both and waited forever on the loading screen.
+ * Jump past the movie to the Medieval check instead; other realms go on as before. */
+static void patch_realm_end(void) {
+    BYTE *at = (BYTE *)0x53b9d8; DWORD old;
+    static const BYTE orig[6] = {0x0f, 0x84, 0x57, 0x05, 0x00, 0x00};   /* je 0x53bf35 */
+    if (memcmp(at, orig, 6)) { lg("realm end: unexpected code, not patched"); return; }
+    VirtualProtect(at, 6, PAGE_EXECUTE_READWRITE, &old);
+    *(DWORD *)(at + 2) = 0x53ba9e - 0x53b9de;
+    VirtualProtect(at, 6, old, &old);
+}
+
 #include "patches.h"
 /* Moves the game's high-res screen size to the render size by editing immediates in memory. */
 static void apply_patches(void) {
@@ -824,6 +837,7 @@ static void apply_patches(void) {
     lg("patched %d sites for %dx%d", (int)i, W, H);
     patch_minimap();
     patch_portal();
+    patch_realm_end();
 }
 
 static LONG CALLBACK on_exception(EXCEPTION_POINTERS *e) {
